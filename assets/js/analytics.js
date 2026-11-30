@@ -474,7 +474,7 @@
   function classifyCta(href) {
     if (!href) return null;
     if (href.indexOf('wa.me') !== -1) return 'wa';
-    if (href.indexOf('cal.com') !== -1) return 'cal';
+    if (href.indexOf('cal.com') !== -1 || href.indexOf('calendar.app.google') !== -1) return 'cal';
     if (href.indexOf('tel:') === 0) return 'tel';
     if (href.indexOf('mailto:') === 0) return 'email';
     return null;
