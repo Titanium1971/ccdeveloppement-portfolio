@@ -123,10 +123,9 @@ function calculate() {
   const basePrice = state.base ? state.base.price : 0;
   const modulesTotal = getSelectedModules().reduce((s, m) => s + m.price, 0);
   const totalHT = basePrice + modulesTotal;
-  const totalTTC = Math.round(totalHT * 1.2);
   const maintMonthly = state.maintenance ? state.maintenance.price : 0;
   const maintAnnual = state.maintenance ? state.maintenance.annual : 0;
-  return { basePrice, modulesTotal, totalHT, totalTTC, maintMonthly, maintAnnual };
+  return { basePrice, modulesTotal, totalHT, maintMonthly, maintAnnual };
 }
 
 /* ============ RENDER ============ */
@@ -136,7 +135,7 @@ function renderBaseGrid() {
     <div class="base-card${b.featured ? ' featured' : ''}${state.base?.id === b.id ? ' selected' : ''}" data-act="selectBase" data-arg="${b.id}">
       <div class="b-name">${b.name}</div>
       <div class="b-desc">${b.desc}</div>
-      <div class="b-price">${fmt(b.price)}€ <span>HT</span></div>
+      <div class="b-price">${fmt(b.price)}€ <span>(TVA non applicable)</span></div>
       <div class="b-pages">${b.pages} fonctionnelles</div>
       <ul class="b-features">${b.features.map(f => '<li>' + f + '</li>').join('')}</ul>
       <div class="select-indicator">${state.base?.id === b.id ? '✓ Sélectionné' : 'Cliquez pour choisir'}</div>
@@ -179,7 +178,7 @@ function renderMaintGrid() {
     <div class="m-card${m.featured ? ' featured' : ''}${state.maintenance?.id === m.id ? ' selected' : ''}" data-act="selectMaintenance" data-arg="${m.id}">
       <div class="m-name">${m.name}</div>
       <div class="m-desc">${m.desc}</div>
-      <div class="m-price">${m.price}€ <span>HT/mois</span></div>
+      <div class="m-price">${m.price}€ <span>/mois (TVA non applicable)</span></div>
       <div class="m-annual">soit ${fmt(m.annual)}€/an (2 mois offerts)</div>
       <ul class="m-features">${m.features.map(f => '<li>' + f + '</li>').join('')}</ul>
     </div>
@@ -211,15 +210,14 @@ function renderSummary() {
 
   // Total
   html += `<div class="summary-divider"></div>
-    <div class="summary-total"><span class="st-label">Total HT</span><span class="st-price">${fmt(t.totalHT)}€</span></div>
-    <div class="summary-ttc">soit ${fmt(t.totalTTC)}€ TTC</div>`;
+    <div class="summary-total"><span class="st-label">Total</span><span class="st-price">${fmt(t.totalHT)}€</span></div>`;
 
   // Maintenance
   if (state.maintenance) {
     html += `<div class="summary-divider"></div>
       <div class="summary-section">
         <div class="summary-section-title">Maintenance récurrente</div>
-        <div class="summary-maint"><span>${state.maintenance.name}</span><span class="sm-price">${state.maintenance.price}€ HT/mois · ${fmt(state.maintenance.annual)}€/an</span></div>
+        <div class="summary-maint"><span>${state.maintenance.name}</span><span class="sm-price">${state.maintenance.price}€ (TVA non applicable)/mois · ${fmt(state.maintenance.annual)}€/an</span></div>
       </div>`;
   }
 
@@ -238,7 +236,7 @@ function renderPriceBar() {
   const t = calculate();
   if (state.base) {
     bar.classList.add('visible');
-    document.getElementById('pbAmount').textContent = fmt(t.totalHT) + '€ HT';
+    document.getElementById('pbAmount').textContent = fmt(t.totalHT) + '€ (TVA non applicable)';
     const parts = [];
     if (t.modulesTotal) parts.push(getSelectedModules().length + ' module' + (getSelectedModules().length > 1 ? 's' : ''));
     if (state.maintenance) parts.push('+ ' + state.maintenance.price + '€/mois');
@@ -342,15 +340,15 @@ function buildMailto() {
   const mods = getSelectedModules();
   let body = 'Bonjour,\n\nJe souhaite un devis pour le projet suivant :\n\n';
   body += '━━ FORFAIT ━━\n';
-  body += state.base ? `${state.base.name} (${state.base.pages}) : ${fmt(state.base.price)}€ HT\n` : 'Non sélectionné\n';
+  body += state.base ? `${state.base.name} (${state.base.pages}) : ${fmt(state.base.price)}€ (TVA non applicable)\n` : 'Non sélectionné\n';
   if (mods.length) {
     body += '\n━━ MODULES ━━\n';
     mods.forEach(m => body += `• ${m.name} : +${fmt(m.price)}€\n`);
   }
   if (state.maintenance) {
-    body += `\n━━ MAINTENANCE ━━\n${state.maintenance.name} : ${state.maintenance.price}€ HT/mois\n`;
+    body += `\n━━ MAINTENANCE ━━\n${state.maintenance.name} : ${state.maintenance.price}€ (TVA non applicable)/mois\n`;
   }
-  body += `\n━━ TOTAL ━━\n${fmt(t.totalHT)}€ HT (${fmt(t.totalTTC)}€ TTC)\n`;
+  body += `\n━━ TOTAL ━━\n${fmt(t.totalHT)}€ (TVA non applicable)\n`;
   body += '\nMerci de me recontacter pour finaliser le devis.\n\nCordialement';
   return `mailto:canon@ccdeveloppement.eu?subject=${encodeURIComponent('Demande de devis : Estimateur CC Développement')}&body=${encodeURIComponent(body)}`;
 }
